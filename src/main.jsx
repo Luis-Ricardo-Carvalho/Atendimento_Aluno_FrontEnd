@@ -10,7 +10,7 @@ import Chat from "./Chat.jsx";
 import Horarios from "./Horarios.jsx";
 import Usuarios, { TrocarMinhaSenha } from "./Usuarios.jsx";
 
-const portal = import.meta.env.VITE_PORTAL_URL;
+const portal = import.meta.env.VITE_PORTAL_URL?.trim() || "https://ifsistem-portal.onrender.com/";
 
 function useRota() {
   const [h, setH] = useState(location.hash || "#/");
@@ -137,12 +137,10 @@ function App() {
       {menu && <div className="overlay" onClick={() => setMenu(false)} aria-hidden="true" />}
       <aside className={`sidebar${menu ? " aberto" : ""}`} aria-label="Menu lateral">
         <Brand />
-        {portal && (
-          <a className="portal-link" href={portal}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" /></svg>
-            Voltar ao portal
-          </a>
-        )}
+        <a className="portal-link" href={portal}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" /></svg>
+          Voltar ao portal
+        </a>
         <p className="nav-caption">ATENDIMENTO AO ALUNO</p>
         <nav aria-label="Principal">
           {aluno && item("#/", "Professores e servidores", "♙", !chat && !meus && !usuarios && !horarios)}
