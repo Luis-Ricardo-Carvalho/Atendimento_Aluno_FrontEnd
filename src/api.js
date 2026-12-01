@@ -1,6 +1,6 @@
-const base = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const base = (import.meta.env.VITE_API_URL || "").trim().replace(/\/+$/, "");
 // Modo demonstração (npm run dev:demo): sem SSO; envia "Authorization: Demo <uuid>" ao backend de perfil demo/dev.
-export const demo = import.meta.env.VITE_DEMO_AUTH === "true";
+export const demo = __ATENDIMENTO_DEMO__;
 const CHAVE = "ifconect.atendimento.demo";
 
 export const sessaoDemo = () => {
@@ -38,6 +38,19 @@ const padrao = {
   409: "Esta ação não é possível no estado atual.",
 };
 
+async function lerJson(resposta, servico) {
+  if (resposta.status === 204) return null;
+  const tipo = resposta.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
+  if (tipo !== "application/json" && !tipo?.endsWith("+json")) {
+    throw new Error(`${servico} retornou uma resposta em formato inesperado. Confira o endereço do serviço.`);
+  }
+  try {
+    return await resposta.json();
+  } catch {
+    throw new Error(`${servico} retornou JSON inválido.`);
+  }
+}
+
 // path é relativo a /api (ex.: "/atendimentos/meus").
 export async function request(path, { method = "GET", body } = {}) {
   const url = `${base}/api${path}`;
@@ -63,7 +76,7 @@ export async function request(path, { method = "GET", body } = {}) {
     } catch {}
     throw new Error(msg || padrao[r.status] || "Algo deu errado. Tente novamente.");
   }
-  return r.status === 204 ? null : r.json();
+  return lerJson(r, "A API de Atendimento");
 }
 
 // API de usuários do auth (somente SERVIDOR/ADMINISTRADOR; PUT /me/senha vale para qualquer perfil).
@@ -86,5 +99,5 @@ export async function authRequest(path, { method = "GET", body } = {}) {
     } catch {}
     throw new Error(r.status === 403 ? "Seu perfil não tem acesso a esta ação." : msg || "Não foi possível concluir a ação.");
   }
-  return r.status === 204 ? null : r.json();
+  return lerJson(r, "A API do IFSISTEM");
 }
